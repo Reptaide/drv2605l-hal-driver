@@ -74,7 +74,6 @@
   <path d="M0.8,-0.4 H0.55 V0.4 H0.8 V0.175 A0.175,0.175 0 0 1 0.8,-0.175 Z" fill="#C9CDD2" fill-rule="evenodd"/>
   <rect x="-0.55" y="-0.4" width="1.1" height="0.8" fill="#85C187"/>
   <rect x="-0.152" y="-0.152" width="0.304" height="0.304" fill="#43A047"/>
-  <rect x="-0.55" y="-0.4" width="0.132" height="0.8" fill="#333333"/>
 
   </g>
   <g id="d1" transform="translate(6,-18.9) rotate(-90)">
@@ -477,7 +476,6 @@
   <rect x="-7.4" y="0.47" width="2" height="1.6" rx="0.3" fill="#D8B65A"/>
   <circle cx="0" cy="0" r="5" fill="#B9BEC4"/>
   <circle cx="0" cy="0" r="4.4" fill="#D9DCE0"/>
-  <circle cx="-3.7" cy="-1.27" r="0.3" fill="#333333"/>
   </g>
 </g>
 <path d="M8.89,-13.3 L21.425,-13.3 A0.8,0.8 0 0 1 22.225,-12.5 L22.225,-8.22 L25.3,-8.22" fill="none" stroke="#D93A3A" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
