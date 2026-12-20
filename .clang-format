@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://json.schemastore.org/clang-format-21.x.json
-# Stile del codice C/C++ (clang-format / clangd). Viene copiato in ogni nuovo progetto.
+# Stile del codice C/C++ (clang-format / clangd). Uguale in tutte le repo.
 BasedOnStyle: LLVM
 
 # === Indentazione e larghezza ===
@@ -48,12 +48,3 @@ AlignConsecutiveMacros:                         # allinea i valori dei #define c
     Enabled: true
     AcrossEmptyLines: false                     # solo blocchi contigui: una riga vuota interrompe
     AcrossComments: false                       # una riga di solo commento interrompe
-
-# === Macro di attributi del Pico SDK (pico/platform/compiler.h) ===
-AttributeMacros:
-    - __force_inline
-    - __noinline
-    - __packed
-    - __unused
-    - __used
-    - __weak
