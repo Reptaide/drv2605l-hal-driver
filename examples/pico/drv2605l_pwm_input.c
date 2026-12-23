@@ -22,7 +22,7 @@
 #define I2C_PIN_SCL     27     // SCL
 #define I2C_BAUDRATE_HZ 100000 // 100 kHz (massimo 400 kHz)
 #define I2C_TIMEOUT_US  10000  // Timeout I2C in us
-#define EN_PIN          21     // Pin EN utilizzato solo se collegato a un GPIO
+#define EN_PIN          28     // Pin EN utilizzato solo se collegato a un GPIO
 
 #define PWM_PIN          22    // GPIO collegato al pin IN/TRIG
 #define PWM_FREQUENCY_HZ 20000 // Frequenza del PWM (da 10 a 250 kHz)

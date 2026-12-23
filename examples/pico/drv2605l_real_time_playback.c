@@ -20,7 +20,7 @@
 #define I2C_PIN_SCL     27     // SCL
 #define I2C_BAUDRATE_HZ 100000 // 100 kHz (massimo 400 kHz)
 #define I2C_TIMEOUT_US  10000  // Timeout I2C in us
-#define EN_PIN          21     // Pin EN utilizzato solo se collegato a un GPIO
+#define EN_PIN          28     // Pin EN utilizzato solo se collegato a un GPIO
 
 // Caratteristiche di un ERM da sostituire con quelle del proprio motore
 #define ERM_VOLTAGE_V 2.5f // Tensione nominale in V

@@ -50,10 +50,10 @@ To get started with the driver, check out the `examples` folder for practical us
 ## :electric_plug: Wiring
 The diagrams show how the examples are wired, with a Pico board and a DRV2605L breakout board:
 - **IN/TRIG**: tie it to GND when it is not used, as in the ERM and LRA diagrams.
-- **EN**: it is tied to 3V3, so the device is always enabled. To control it from the microcontroller, connect it to GP21 instead (purple wire) and uncomment the `power_on(EN_PIN)` line in the example.
+- **EN**: it is tied to 3V3, so the device is always enabled. To control it from the microcontroller, connect it to GP28 instead (purple wire) and uncomment the `power_on(EN_PIN)` line in the example.
 
 > [!WARNING]
-> Never connect EN to both 3V3 and GP21: a GPIO driven low would short 3V3.
+> Never connect EN to both 3V3 and GP28: a GPIO driven low would short 3V3.
 
 ### ERM
 ![ERM wiring](docs/images/wiring-erm.svg)

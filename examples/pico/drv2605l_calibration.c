@@ -20,7 +20,7 @@
 #define I2C_PIN_SCL     27     // SCL
 #define I2C_BAUDRATE_HZ 100000 // 100 kHz (massimo 400 kHz)
 #define I2C_TIMEOUT_US  10000  // Timeout I2C in us
-#define EN_PIN          21     // Pin EN utilizzato solo se collegato a un GPIO
+#define EN_PIN          28     // Pin EN utilizzato solo se collegato a un GPIO
 
 // Definisce il tipo di attuatore da calibrare: DRV2605L_ACTUATOR_ERM o DRV2605L_ACTUATOR_LRA
 #define ACTUATOR DRV2605L_ACTUATOR_ERM
