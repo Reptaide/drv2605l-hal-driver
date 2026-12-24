@@ -495,7 +495,7 @@ drv2605l_err_t drv2605l_set_standby(const drv2605l_t *device, const uint8_t stan
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_mode(const drv2605l_t *device, uint8_t *mode)
+drv2605l_err_t drv2605l_get_mode(const drv2605l_t *device, drv2605l_mode_t *mode)
 {
     // Verifica i parametri
     if (!device || !mode)
@@ -504,12 +504,12 @@ drv2605l_err_t drv2605l_get_mode(const drv2605l_t *device, uint8_t *mode)
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_MODE, &reg_val));
 
-    *mode = reg_val & MASK_MODE;
+    *mode = (drv2605l_mode_t)(reg_val & MASK_MODE);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_mode(const drv2605l_t *device, const uint8_t mode)
+drv2605l_err_t drv2605l_set_mode(const drv2605l_t *device, const drv2605l_mode_t mode)
 {
     // Verifica i parametri
     if (!device || mode > 7U)
@@ -545,39 +545,46 @@ drv2605l_err_t drv2605l_get_config(const drv2605l_t *device, drv2605l_config_t *
     uint8_t data[11] = {0U};
     DRV2605L_ERROR_CHECK(read_register_burst(device, REG_RATED_VOLTAGE, sizeof(data), data));
 
-    config->rated_voltage        = data[0];
-    config->overdrive_clamp      = data[1];
-    config->actuator             = (data[4] & MASK_N_ERM_LRA) >> 7;
-    config->brake_factor         = (data[4] & MASK_FB_BRAKE_FACTOR) >> 4;
-    config->loop_gain            = (data[4] & MASK_LOOP_GAIN) >> 2;
-    config->startup_boost        = (data[5] & MASK_STARTUP_BOOST) >> 7;
-    config->ac_couple            = (data[5] & MASK_AC_COUPLE) >> 5;
-    config->drive_time           = data[5] & MASK_DRIVE_TIME;
-    config->bidir_input          = (data[6] & MASK_BIDIR_INPUT) >> 7;
-    config->brake_stabilizer     = (data[6] & MASK_BRAKE_STABILIZER) >> 6;
-    config->sample_time          = (data[6] & MASK_SAMPLE_TIME) >> 4;
-    config->blanking_time        = (data[6] & MASK_BLANKING_TIME_LOW) >> 2;
-    config->idiss_time           = data[6] & MASK_IDISS_TIME_LOW;
-    config->noise_gate           = (data[7] & MASK_NG_THRESH) >> 6;
-    config->erm_open_loop        = (data[7] & MASK_ERM_OPEN_LOOP) >> 5;
-    config->supply_compensation  = !(data[7] & MASK_SUPPLY_COMP_DIS);
-    config->rtp_format           = (data[7] & MASK_DATA_FORMAT_RTP) >> 3;
-    config->lra_drive_mode       = (data[7] & MASK_LRA_DRIVE_MODE) >> 2;
-    config->analog_input         = (data[7] & MASK_N_PWM_ANALOG) >> 1;
-    config->lra_open_loop        = data[7] & MASK_LRA_OPEN_LOOP;
-    config->zero_crossing        = (data[8] & MASK_ZC_DET_TIME) >> 6;
-    config->calibration_time     = (data[8] & MASK_AUTO_CAL_TIME) >> 4;
-    config->auto_open_loop_count = (data[9] & MASK_AUTO_OL_CNT) >> 6;
-    config->lra_auto_open_loop   = (data[9] & MASK_LRA_AUTO_OPEN_LOOP) >> 5;
-    config->playback_interval    = (data[9] & MASK_PLAYBACK_INTERVAL) >> 4;
+    config->rated_voltage       = data[0];
+    config->overdrive_clamp     = data[1];
+    config->actuator            = (drv2605l_actuator_t)((data[4] & MASK_N_ERM_LRA) >> 7);
+    config->brake_factor        = (drv2605l_brake_factor_t)((data[4] & MASK_FB_BRAKE_FACTOR) >> 4);
+    config->loop_gain           = (drv2605l_loop_gain_t)((data[4] & MASK_LOOP_GAIN) >> 2);
+    config->startup_boost       = (data[5] & MASK_STARTUP_BOOST) >> 7;
+    config->ac_couple           = (data[5] & MASK_AC_COUPLE) >> 5;
+    config->drive_time          = data[5] & MASK_DRIVE_TIME;
+    config->bidir_input         = (data[6] & MASK_BIDIR_INPUT) >> 7;
+    config->brake_stabilizer    = (data[6] & MASK_BRAKE_STABILIZER) >> 6;
+    config->sample_time         = (drv2605l_sample_time_t)((data[6] & MASK_SAMPLE_TIME) >> 4);
+    config->noise_gate          = (drv2605l_noise_gate_t)((data[7] & MASK_NG_THRESH) >> 6);
+    config->erm_open_loop       = (data[7] & MASK_ERM_OPEN_LOOP) >> 5;
+    config->supply_compensation = !(data[7] & MASK_SUPPLY_COMP_DIS);
+    config->rtp_format          = (data[7] & MASK_DATA_FORMAT_RTP) >> 3;
+    config->lra_drive_mode      = (data[7] & MASK_LRA_DRIVE_MODE) >> 2;
+    config->analog_input        = (data[7] & MASK_N_PWM_ANALOG) >> 1;
+    config->lra_open_loop       = data[7] & MASK_LRA_OPEN_LOOP;
+    config->zero_crossing       = (drv2605l_zero_crossing_t)((data[8] & MASK_ZC_DET_TIME) >> 6);
+    config->calibration_time = (drv2605l_calibration_time_t)((data[8] & MASK_AUTO_CAL_TIME) >> 4);
+    config->auto_open_loop_count =
+        (drv2605l_auto_open_loop_count_t)((data[9] & MASK_AUTO_OL_CNT) >> 6);
+    config->lra_auto_open_loop = (data[9] & MASK_LRA_AUTO_OPEN_LOOP) >> 5;
+    config->playback_interval =
+        (drv2605l_playback_interval_t)((data[9] & MASK_PLAYBACK_INTERVAL) >> 4);
     config->lra_open_loop_period = data[10] & MASK_OL_LRA_PERIOD;
 
-    // Impostazioni esclusive per l'attuatore LRA
+    // I bit [0-1] di blanking e dissipazione sono in Control 2
+    uint8_t blanking_time = (data[6] & MASK_BLANKING_TIME_LOW) >> 2;
+    uint8_t idiss_time    = data[6] & MASK_IDISS_TIME_LOW;
+
+    // Solo per gli LRA, i bit [2-3] sono in Control 5
     if (config->actuator == DRV2605L_ACTUATOR_LRA)
     {
-        config->blanking_time |= data[9] & MASK_BLANKING_TIME_HIGH;
-        config->idiss_time |= (data[9] & MASK_IDISS_TIME_HIGH) << 2;
+        blanking_time |= data[9] & MASK_BLANKING_TIME_HIGH;
+        idiss_time |= (data[9] & MASK_IDISS_TIME_HIGH) << 2;
     }
+
+    config->blanking_time = (drv2605l_blanking_time_t)blanking_time;
+    config->idiss_time    = (drv2605l_idiss_time_t)idiss_time;
 
     return DRV2605L_ERR_OK;
 }
@@ -721,7 +728,7 @@ drv2605l_err_t drv2605l_wait_playback(const drv2605l_t *device, const uint32_t t
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_play_effect(const drv2605l_t *device, const uint8_t effect)
+drv2605l_err_t drv2605l_play_effect(const drv2605l_t *device, const drv2605l_effect_t effect)
 {
     // Verifica i parametri
     if (!device || effect == 0U || effect > 123U)
@@ -738,7 +745,7 @@ drv2605l_err_t drv2605l_play_effect(const drv2605l_t *device, const uint8_t effe
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_library(const drv2605l_t *device, uint8_t *library)
+drv2605l_err_t drv2605l_get_library(const drv2605l_t *device, drv2605l_library_t *library)
 {
     // Verifica i parametri
     if (!device || !library)
@@ -747,12 +754,12 @@ drv2605l_err_t drv2605l_get_library(const drv2605l_t *device, uint8_t *library)
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_LIBRARY_SEL, &reg_val));
 
-    *library = reg_val & MASK_LIBRARY_SEL;
+    *library = (drv2605l_library_t)(reg_val & MASK_LIBRARY_SEL);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_library(const drv2605l_t *device, const uint8_t library)
+drv2605l_err_t drv2605l_set_library(const drv2605l_t *device, const drv2605l_library_t library)
 {
     // Verifica i parametri
     if (!device || library > 7U)
@@ -791,8 +798,8 @@ drv2605l_err_t drv2605l_set_hi_z(const drv2605l_t *device, const uint8_t hi_z)
 
 drv2605l_err_t drv2605l_get_waveform(
     const drv2605l_t *device,
-    const uint8_t slot,
-    uint8_t *effect,
+    const drv2605l_slot_t slot,
+    drv2605l_effect_t *effect,
     uint16_t *delay_ms
 )
 {
@@ -806,11 +813,11 @@ drv2605l_err_t drv2605l_get_waveform(
     // Con il bit WAIT a 1 lo slot contiene una pausa in multipli di 10 ms
     if (reg_val & MASK_WAIT)
     {
-        *effect   = 0U;
+        *effect   = DRV2605L_EFFECT_STOP;
         *delay_ms = (reg_val & MASK_WAVEFORM) * 10U;
     } else
     {
-        *effect   = reg_val & MASK_WAVEFORM;
+        *effect   = (drv2605l_effect_t)(reg_val & MASK_WAVEFORM);
         *delay_ms = 0U;
     }
 
@@ -819,8 +826,8 @@ drv2605l_err_t drv2605l_get_waveform(
 
 drv2605l_err_t drv2605l_set_waveform_effect(
     const drv2605l_t *device,
-    const uint8_t slot,
-    const uint8_t effect
+    const drv2605l_slot_t slot,
+    const drv2605l_effect_t effect
 )
 {
     // Verifica i parametri
@@ -834,7 +841,7 @@ drv2605l_err_t drv2605l_set_waveform_effect(
 
 drv2605l_err_t drv2605l_set_waveform_delay(
     const drv2605l_t *device,
-    const uint8_t slot,
+    const drv2605l_slot_t slot,
     const uint16_t delay_ms
 )
 {
@@ -877,7 +884,7 @@ drv2605l_err_t drv2605l_get_sequence(
     {
         const uint8_t value = data[i] & MASK_WAVEFORM;
 
-        sequence[i].effect   = 0U;
+        sequence[i].effect   = DRV2605L_EFFECT_STOP;
         sequence[i].delay_ms = 0U;
 
         if (!(data[i] & MASK_WAIT) && value == 0U)
@@ -890,7 +897,7 @@ drv2605l_err_t drv2605l_get_sequence(
         if (data[i] & MASK_WAIT)
             sequence[i].delay_ms = value * 10U;
         else
-            sequence[i].effect = value;
+            sequence[i].effect = (drv2605l_effect_t)value;
     }
 
     return DRV2605L_ERR_OK;
@@ -919,8 +926,8 @@ drv2605l_err_t drv2605l_set_sequence(
 
     for (uint8_t i = 0U; i < length; i++)
     {
-        const uint8_t effect    = sequence[i].effect;
-        const uint16_t delay_ms = sequence[i].delay_ms;
+        const drv2605l_effect_t effect = sequence[i].effect;
+        const uint16_t delay_ms        = sequence[i].delay_ms;
 
         // Ogni elemento contiene un effetto oppure una pausa, non entrambi
         if ((effect == 0U) == (delay_ms == 0U))
@@ -1040,7 +1047,10 @@ drv2605l_err_t drv2605l_setup_audio_to_vibe(const drv2605l_t *device)
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_audio_peak_time(const drv2605l_t *device, uint8_t *peak_time)
+drv2605l_err_t drv2605l_get_audio_peak_time(
+    const drv2605l_t *device,
+    drv2605l_audio_peak_time_t *peak_time
+)
 {
     // Verifica i parametri
     if (!device || !peak_time)
@@ -1049,12 +1059,15 @@ drv2605l_err_t drv2605l_get_audio_peak_time(const drv2605l_t *device, uint8_t *p
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_ATH_CONTROL, &reg_val));
 
-    *peak_time = (reg_val & MASK_ATH_PEAK_TIME) >> 2;
+    *peak_time = (drv2605l_audio_peak_time_t)((reg_val & MASK_ATH_PEAK_TIME) >> 2);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_audio_peak_time(const drv2605l_t *device, const uint8_t peak_time)
+drv2605l_err_t drv2605l_set_audio_peak_time(
+    const drv2605l_t *device,
+    const drv2605l_audio_peak_time_t peak_time
+)
 {
     // Verifica i parametri
     if (!device || peak_time > 3U)
@@ -1066,7 +1079,7 @@ drv2605l_err_t drv2605l_set_audio_peak_time(const drv2605l_t *device, const uint
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_audio_filter(const drv2605l_t *device, uint8_t *filter)
+drv2605l_err_t drv2605l_get_audio_filter(const drv2605l_t *device, drv2605l_audio_filter_t *filter)
 {
     // Verifica i parametri
     if (!device || !filter)
@@ -1075,12 +1088,15 @@ drv2605l_err_t drv2605l_get_audio_filter(const drv2605l_t *device, uint8_t *filt
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_ATH_CONTROL, &reg_val));
 
-    *filter = reg_val & MASK_ATH_FILTER;
+    *filter = (drv2605l_audio_filter_t)(reg_val & MASK_ATH_FILTER);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_audio_filter(const drv2605l_t *device, const uint8_t filter)
+drv2605l_err_t drv2605l_set_audio_filter(
+    const drv2605l_t *device,
+    const drv2605l_audio_filter_t filter
+)
 {
     // Verifica i parametri
     if (!device || filter > 3U)
@@ -1528,7 +1544,7 @@ drv2605l_err_t drv2605l_set_lra_clamp_voltage(const drv2605l_t *device, const fl
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_actuator(const drv2605l_t *device, uint8_t *actuator)
+drv2605l_err_t drv2605l_get_actuator(const drv2605l_t *device, drv2605l_actuator_t *actuator)
 {
     // Verifica i parametri
     if (!device || !actuator)
@@ -1537,12 +1553,12 @@ drv2605l_err_t drv2605l_get_actuator(const drv2605l_t *device, uint8_t *actuator
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_FEEDBACK, &reg_val));
 
-    *actuator = (reg_val & MASK_N_ERM_LRA) >> 7;
+    *actuator = (drv2605l_actuator_t)((reg_val & MASK_N_ERM_LRA) >> 7);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_actuator(const drv2605l_t *device, const uint8_t actuator)
+drv2605l_err_t drv2605l_set_actuator(const drv2605l_t *device, const drv2605l_actuator_t actuator)
 {
     // Verifica i parametri
     if (!device || actuator > 1U)
@@ -1554,7 +1570,10 @@ drv2605l_err_t drv2605l_set_actuator(const drv2605l_t *device, const uint8_t act
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_brake_factor(const drv2605l_t *device, uint8_t *brake_factor)
+drv2605l_err_t drv2605l_get_brake_factor(
+    const drv2605l_t *device,
+    drv2605l_brake_factor_t *brake_factor
+)
 {
     // Verifica i parametri
     if (!device || !brake_factor)
@@ -1563,12 +1582,15 @@ drv2605l_err_t drv2605l_get_brake_factor(const drv2605l_t *device, uint8_t *brak
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_FEEDBACK, &reg_val));
 
-    *brake_factor = (reg_val & MASK_FB_BRAKE_FACTOR) >> 4;
+    *brake_factor = (drv2605l_brake_factor_t)((reg_val & MASK_FB_BRAKE_FACTOR) >> 4);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_brake_factor(const drv2605l_t *device, const uint8_t brake_factor)
+drv2605l_err_t drv2605l_set_brake_factor(
+    const drv2605l_t *device,
+    const drv2605l_brake_factor_t brake_factor
+)
 {
     // Verifica i parametri
     if (!device || brake_factor > 7U)
@@ -1580,7 +1602,7 @@ drv2605l_err_t drv2605l_set_brake_factor(const drv2605l_t *device, const uint8_t
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_loop_gain(const drv2605l_t *device, uint8_t *loop_gain)
+drv2605l_err_t drv2605l_get_loop_gain(const drv2605l_t *device, drv2605l_loop_gain_t *loop_gain)
 {
     // Verifica i parametri
     if (!device || !loop_gain)
@@ -1589,12 +1611,15 @@ drv2605l_err_t drv2605l_get_loop_gain(const drv2605l_t *device, uint8_t *loop_ga
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_FEEDBACK, &reg_val));
 
-    *loop_gain = (reg_val & MASK_LOOP_GAIN) >> 2;
+    *loop_gain = (drv2605l_loop_gain_t)((reg_val & MASK_LOOP_GAIN) >> 2);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_loop_gain(const drv2605l_t *device, const uint8_t loop_gain)
+drv2605l_err_t drv2605l_set_loop_gain(
+    const drv2605l_t *device,
+    const drv2605l_loop_gain_t loop_gain
+)
 {
     // Verifica i parametri
     if (!device || loop_gain > 3U)
@@ -1606,7 +1631,7 @@ drv2605l_err_t drv2605l_set_loop_gain(const drv2605l_t *device, const uint8_t lo
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_bemf_gain(const drv2605l_t *device, uint8_t *bemf_gain)
+drv2605l_err_t drv2605l_get_bemf_gain(const drv2605l_t *device, drv2605l_bemf_gain_t *bemf_gain)
 {
     // Verifica i parametri
     if (!device || !bemf_gain)
@@ -1615,12 +1640,15 @@ drv2605l_err_t drv2605l_get_bemf_gain(const drv2605l_t *device, uint8_t *bemf_ga
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_FEEDBACK, &reg_val));
 
-    *bemf_gain = reg_val & MASK_BEMF_GAIN;
+    *bemf_gain = (drv2605l_bemf_gain_t)(reg_val & MASK_BEMF_GAIN);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_bemf_gain(const drv2605l_t *device, const uint8_t bemf_gain)
+drv2605l_err_t drv2605l_set_bemf_gain(
+    const drv2605l_t *device,
+    const drv2605l_bemf_gain_t bemf_gain
+)
 {
     // Verifica i parametri
     if (!device || bemf_gain > 3U)
@@ -1815,7 +1843,10 @@ drv2605l_err_t drv2605l_set_brake_stabilizer(
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_sample_time(const drv2605l_t *device, uint8_t *sample_time)
+drv2605l_err_t drv2605l_get_sample_time(
+    const drv2605l_t *device,
+    drv2605l_sample_time_t *sample_time
+)
 {
     // Verifica i parametri
     if (!device || !sample_time)
@@ -1824,12 +1855,15 @@ drv2605l_err_t drv2605l_get_sample_time(const drv2605l_t *device, uint8_t *sampl
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_CONTROL_2, &reg_val));
 
-    *sample_time = (reg_val & MASK_SAMPLE_TIME) >> 4;
+    *sample_time = (drv2605l_sample_time_t)((reg_val & MASK_SAMPLE_TIME) >> 4);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_sample_time(const drv2605l_t *device, const uint8_t sample_time)
+drv2605l_err_t drv2605l_set_sample_time(
+    const drv2605l_t *device,
+    const drv2605l_sample_time_t sample_time
+)
 {
     // Verifica i parametri
     if (!device || sample_time > 3U)
@@ -1841,7 +1875,10 @@ drv2605l_err_t drv2605l_set_sample_time(const drv2605l_t *device, const uint8_t 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_blanking_time(const drv2605l_t *device, uint8_t *blanking_time)
+drv2605l_err_t drv2605l_get_blanking_time(
+    const drv2605l_t *device,
+    drv2605l_blanking_time_t *blanking_time
+)
 {
     // Verifica i parametri
     if (!device || !blanking_time)
@@ -1858,16 +1895,21 @@ drv2605l_err_t drv2605l_get_blanking_time(const drv2605l_t *device, uint8_t *bla
     DRV2605L_ERROR_CHECK(read_register_burst(device, REG_FEEDBACK, sizeof(data), data));
 
     // I bit [0-1] sono nei bit [2-3] di Control 2
-    *blanking_time = (data[2] & MASK_BLANKING_TIME_LOW) >> 2;
+    uint8_t code = (data[2] & MASK_BLANKING_TIME_LOW) >> 2;
 
     // Solo per gli LRA, i bit [2-3] sono nei bit [2-3] di Control 5
     if (data[0] & MASK_N_ERM_LRA)
-        *blanking_time |= data[5] & MASK_BLANKING_TIME_HIGH;
+        code |= data[5] & MASK_BLANKING_TIME_HIGH;
+
+    *blanking_time = (drv2605l_blanking_time_t)code;
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_blanking_time(const drv2605l_t *device, const uint8_t blanking_time)
+drv2605l_err_t drv2605l_set_blanking_time(
+    const drv2605l_t *device,
+    const drv2605l_blanking_time_t blanking_time
+)
 {
     // Verifica il parametro
     if (!device)
@@ -1891,7 +1933,7 @@ drv2605l_err_t drv2605l_set_blanking_time(const drv2605l_t *device, const uint8_
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_idiss_time(const drv2605l_t *device, uint8_t *idiss_time)
+drv2605l_err_t drv2605l_get_idiss_time(const drv2605l_t *device, drv2605l_idiss_time_t *idiss_time)
 {
     // Verifica i parametri
     if (!device || !idiss_time)
@@ -1908,16 +1950,21 @@ drv2605l_err_t drv2605l_get_idiss_time(const drv2605l_t *device, uint8_t *idiss_
     DRV2605L_ERROR_CHECK(read_register_burst(device, REG_FEEDBACK, sizeof(data), data));
 
     // I bit [0-1] sono nei bit [0-1] di Control 2
-    *idiss_time = data[2] & MASK_IDISS_TIME_LOW;
+    uint8_t code = data[2] & MASK_IDISS_TIME_LOW;
 
     // Solo per gli LRA, i bit [2-3] sono nei bit [0-1] di Control 5
     if (data[0] & MASK_N_ERM_LRA)
-        *idiss_time |= (data[5] & MASK_IDISS_TIME_HIGH) << 2;
+        code |= (data[5] & MASK_IDISS_TIME_HIGH) << 2;
+
+    *idiss_time = (drv2605l_idiss_time_t)code;
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_idiss_time(const drv2605l_t *device, const uint8_t idiss_time)
+drv2605l_err_t drv2605l_set_idiss_time(
+    const drv2605l_t *device,
+    const drv2605l_idiss_time_t idiss_time
+)
 {
     // Verifica il parametro
     if (!device)
@@ -1941,7 +1988,7 @@ drv2605l_err_t drv2605l_set_idiss_time(const drv2605l_t *device, const uint8_t i
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_noise_gate(const drv2605l_t *device, uint8_t *noise_gate)
+drv2605l_err_t drv2605l_get_noise_gate(const drv2605l_t *device, drv2605l_noise_gate_t *noise_gate)
 {
     // Verifica i parametri
     if (!device || !noise_gate)
@@ -1950,12 +1997,15 @@ drv2605l_err_t drv2605l_get_noise_gate(const drv2605l_t *device, uint8_t *noise_
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_CONTROL_3, &reg_val));
 
-    *noise_gate = (reg_val & MASK_NG_THRESH) >> 6;
+    *noise_gate = (drv2605l_noise_gate_t)((reg_val & MASK_NG_THRESH) >> 6);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_noise_gate(const drv2605l_t *device, const uint8_t noise_gate)
+drv2605l_err_t drv2605l_set_noise_gate(
+    const drv2605l_t *device,
+    const drv2605l_noise_gate_t noise_gate
+)
 {
     // Verifica i parametri
     if (!device || noise_gate > 3U)
@@ -2131,7 +2181,10 @@ drv2605l_err_t drv2605l_set_lra_open_loop(const drv2605l_t *device, const uint8_
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_zero_crossing(const drv2605l_t *device, uint8_t *zero_crossing)
+drv2605l_err_t drv2605l_get_zero_crossing(
+    const drv2605l_t *device,
+    drv2605l_zero_crossing_t *zero_crossing
+)
 {
     // Verifica i parametri
     if (!device || !zero_crossing)
@@ -2140,12 +2193,15 @@ drv2605l_err_t drv2605l_get_zero_crossing(const drv2605l_t *device, uint8_t *zer
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_CONTROL_4, &reg_val));
 
-    *zero_crossing = (reg_val & MASK_ZC_DET_TIME) >> 6;
+    *zero_crossing = (drv2605l_zero_crossing_t)((reg_val & MASK_ZC_DET_TIME) >> 6);
 
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_set_zero_crossing(const drv2605l_t *device, const uint8_t zero_crossing)
+drv2605l_err_t drv2605l_set_zero_crossing(
+    const drv2605l_t *device,
+    const drv2605l_zero_crossing_t zero_crossing
+)
 {
     // Verifica i parametri
     if (!device || zero_crossing > 3U)
@@ -2163,7 +2219,10 @@ drv2605l_err_t drv2605l_set_zero_crossing(const drv2605l_t *device, const uint8_
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_calibration_time(const drv2605l_t *device, uint8_t *calibration_time)
+drv2605l_err_t drv2605l_get_calibration_time(
+    const drv2605l_t *device,
+    drv2605l_calibration_time_t *calibration_time
+)
 {
     // Verifica i parametri
     if (!device || !calibration_time)
@@ -2172,14 +2231,14 @@ drv2605l_err_t drv2605l_get_calibration_time(const drv2605l_t *device, uint8_t *
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_CONTROL_4, &reg_val));
 
-    *calibration_time = (reg_val & MASK_AUTO_CAL_TIME) >> 4;
+    *calibration_time = (drv2605l_calibration_time_t)((reg_val & MASK_AUTO_CAL_TIME) >> 4);
 
     return DRV2605L_ERR_OK;
 }
 
 drv2605l_err_t drv2605l_set_calibration_time(
     const drv2605l_t *device,
-    const uint8_t calibration_time
+    const drv2605l_calibration_time_t calibration_time
 )
 {
     // Verifica i parametri
@@ -2242,7 +2301,7 @@ drv2605l_err_t drv2605l_get_otp_status(const drv2605l_t *device, uint8_t *progra
 
 drv2605l_err_t drv2605l_get_auto_open_loop_count(
     const drv2605l_t *device,
-    uint8_t *auto_open_loop_count
+    drv2605l_auto_open_loop_count_t *auto_open_loop_count
 )
 {
     // Verifica i parametri
@@ -2252,14 +2311,14 @@ drv2605l_err_t drv2605l_get_auto_open_loop_count(
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_CONTROL_5, &reg_val));
 
-    *auto_open_loop_count = (reg_val & MASK_AUTO_OL_CNT) >> 6;
+    *auto_open_loop_count = (drv2605l_auto_open_loop_count_t)((reg_val & MASK_AUTO_OL_CNT) >> 6);
 
     return DRV2605L_ERR_OK;
 }
 
 drv2605l_err_t drv2605l_set_auto_open_loop_count(
     const drv2605l_t *device,
-    const uint8_t auto_open_loop_count
+    const drv2605l_auto_open_loop_count_t auto_open_loop_count
 )
 {
     // Verifica i parametri
@@ -2306,7 +2365,10 @@ drv2605l_err_t drv2605l_set_lra_auto_open_loop(
     return DRV2605L_ERR_OK;
 }
 
-drv2605l_err_t drv2605l_get_playback_interval(const drv2605l_t *device, uint8_t *playback_interval)
+drv2605l_err_t drv2605l_get_playback_interval(
+    const drv2605l_t *device,
+    drv2605l_playback_interval_t *playback_interval
+)
 {
     // Verifica i parametri
     if (!device || !playback_interval)
@@ -2315,14 +2377,14 @@ drv2605l_err_t drv2605l_get_playback_interval(const drv2605l_t *device, uint8_t 
     uint8_t reg_val = 0U;
     DRV2605L_ERROR_CHECK(read_register_8(device, REG_CONTROL_5, &reg_val));
 
-    *playback_interval = (reg_val & MASK_PLAYBACK_INTERVAL) >> 4;
+    *playback_interval = (drv2605l_playback_interval_t)((reg_val & MASK_PLAYBACK_INTERVAL) >> 4);
 
     return DRV2605L_ERR_OK;
 }
 
 drv2605l_err_t drv2605l_set_playback_interval(
     const drv2605l_t *device,
-    const uint8_t playback_interval
+    const drv2605l_playback_interval_t playback_interval
 )
 {
     // Verifica i parametri
@@ -2510,7 +2572,7 @@ drv2605l_err_t drv2605l_get_calibration(
 
     calibration->compensation = data[0];
     calibration->bemf         = data[1];
-    calibration->bemf_gain    = data[2] & MASK_BEMF_GAIN;
+    calibration->bemf_gain    = (drv2605l_bemf_gain_t)(data[2] & MASK_BEMF_GAIN);
 
     return DRV2605L_ERR_OK;
 }

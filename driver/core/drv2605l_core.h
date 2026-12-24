@@ -434,29 +434,29 @@ extern "C" {
     typedef struct {
         uint8_t rated_voltage;
         uint8_t overdrive_clamp;
-        uint8_t actuator;
-        uint8_t brake_factor;
-        uint8_t loop_gain;
+        drv2605l_actuator_t actuator;
+        drv2605l_brake_factor_t brake_factor;
+        drv2605l_loop_gain_t loop_gain;
         uint8_t startup_boost;
         uint8_t ac_couple;
         uint8_t drive_time;
         uint8_t bidir_input;
         uint8_t brake_stabilizer;
-        uint8_t sample_time;
-        uint8_t blanking_time;
-        uint8_t idiss_time;
-        uint8_t noise_gate;
+        drv2605l_sample_time_t sample_time;
+        drv2605l_blanking_time_t blanking_time;
+        drv2605l_idiss_time_t idiss_time;
+        drv2605l_noise_gate_t noise_gate;
         uint8_t erm_open_loop;
         uint8_t supply_compensation;
         uint8_t rtp_format;
         uint8_t lra_drive_mode;
         uint8_t analog_input;
         uint8_t lra_open_loop;
-        uint8_t zero_crossing;
-        uint8_t calibration_time;
-        uint8_t auto_open_loop_count;
+        drv2605l_zero_crossing_t zero_crossing;
+        drv2605l_calibration_time_t calibration_time;
+        drv2605l_auto_open_loop_count_t auto_open_loop_count;
         uint8_t lra_auto_open_loop;
-        uint8_t playback_interval;
+        drv2605l_playback_interval_t playback_interval;
         uint8_t lra_open_loop_period;
     } drv2605l_config_t;
 
@@ -466,14 +466,14 @@ extern "C" {
     typedef struct {
         uint8_t compensation;
         uint8_t bemf;
-        uint8_t bemf_gain;
+        drv2605l_bemf_gain_t bemf_gain;
     } drv2605l_calibration_t;
 
     /**
      * @brief Definisce un elemento della sequenza che può essere un effetto oppure una pausa.
      */
     typedef struct {
-        uint8_t effect;
+        drv2605l_effect_t effect;
         uint16_t delay_ms;
     } drv2605l_sequence_item_t;
 
@@ -553,7 +553,7 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_mode(const drv2605l_t *device, uint8_t *mode);
+    drv2605l_err_t drv2605l_get_mode(const drv2605l_t *device, drv2605l_mode_t *mode);
 
     /**
      * @brief Imposta la modalità in cui è il dispositivo.
@@ -568,7 +568,7 @@ extern "C" {
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      * @retval DRV2605L_ERR_INVALID_STATE Libreria incompatibile con la configurazione.
      */
-    drv2605l_err_t drv2605l_set_mode(const drv2605l_t *device, const uint8_t mode);
+    drv2605l_err_t drv2605l_set_mode(const drv2605l_t *device, const drv2605l_mode_t mode);
 
     /**
      * @brief Ottiene la configurazione del dispositivo senza i valori della calibrazione.
@@ -656,7 +656,7 @@ extern "C" {
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      * @retval DRV2605L_ERR_INVALID_STATE Standby, modalità non supportata o libreria incompatibile.
      */
-    drv2605l_err_t drv2605l_play_effect(const drv2605l_t *device, const uint8_t effect);
+    drv2605l_err_t drv2605l_play_effect(const drv2605l_t *device, const drv2605l_effect_t effect);
 
     /**
      * @brief Ottiene la libreria degli effetti.
@@ -667,7 +667,7 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_library(const drv2605l_t *device, uint8_t *library);
+    drv2605l_err_t drv2605l_get_library(const drv2605l_t *device, drv2605l_library_t *library);
 
     /**
      * @brief Imposta la libreria degli effetti.
@@ -678,7 +678,7 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_set_library(const drv2605l_t *device, const uint8_t library);
+    drv2605l_err_t drv2605l_set_library(const drv2605l_t *device, const drv2605l_library_t library);
 
     /**
      * @brief Ottiene lo stato delle uscite verso l'attuatore (alta impedenza).
@@ -724,8 +724,8 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_get_waveform(
         const drv2605l_t *device,
-        const uint8_t slot,
-        uint8_t *effect,
+        const drv2605l_slot_t slot,
+        drv2605l_effect_t *effect,
         uint16_t *delay_ms
     );
 
@@ -741,8 +741,8 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_set_waveform_effect(
         const drv2605l_t *device,
-        const uint8_t slot,
-        const uint8_t effect
+        const drv2605l_slot_t slot,
+        const drv2605l_effect_t effect
     );
 
     /**
@@ -757,7 +757,7 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_set_waveform_delay(
         const drv2605l_t *device,
-        const uint8_t slot,
+        const drv2605l_slot_t slot,
         const uint16_t delay_ms
     );
 
@@ -976,7 +976,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_audio_peak_time(const drv2605l_t *device, uint8_t *peak_time);
+    drv2605l_err_t drv2605l_get_audio_peak_time(
+        const drv2605l_t *device,
+        drv2605l_audio_peak_time_t *peak_time
+    );
 
     /**
      * @brief Imposta il tempo di rilevamento del picco Audio-to-Vibe.
@@ -990,7 +993,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_set_audio_peak_time(const drv2605l_t *device, const uint8_t peak_time);
+    drv2605l_err_t drv2605l_set_audio_peak_time(
+        const drv2605l_t *device,
+        const drv2605l_audio_peak_time_t peak_time
+    );
 
     /**
      * @brief Ottiene la frequenza del filtro passa-basso Audio-to-Vibe.
@@ -1003,7 +1009,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_audio_filter(const drv2605l_t *device, uint8_t *filter);
+    drv2605l_err_t drv2605l_get_audio_filter(
+        const drv2605l_t *device,
+        drv2605l_audio_filter_t *filter
+    );
 
     /**
      * @brief Imposta la frequenza del filtro passa-basso Audio-to-Vibe.
@@ -1016,7 +1025,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_set_audio_filter(const drv2605l_t *device, const uint8_t filter);
+    drv2605l_err_t drv2605l_set_audio_filter(
+        const drv2605l_t *device,
+        const drv2605l_audio_filter_t filter
+    );
 
     /**
      * @brief Ottiene il livello di ingresso minimo Audio-to-Vibe.
@@ -1321,7 +1333,7 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_actuator(const drv2605l_t *device, uint8_t *actuator);
+    drv2605l_err_t drv2605l_get_actuator(const drv2605l_t *device, drv2605l_actuator_t *actuator);
 
     /**
      * @brief Imposta il tipo di attuatore.
@@ -1332,7 +1344,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_set_actuator(const drv2605l_t *device, const uint8_t actuator);
+    drv2605l_err_t drv2605l_set_actuator(
+        const drv2605l_t *device,
+        const drv2605l_actuator_t actuator
+    );
 
     /**
      * @brief Ottiene il fattore di frenata in closed-loop.
@@ -1343,7 +1358,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_brake_factor(const drv2605l_t *device, uint8_t *brake_factor);
+    drv2605l_err_t drv2605l_get_brake_factor(
+        const drv2605l_t *device,
+        drv2605l_brake_factor_t *brake_factor
+    );
 
     /**
      * @brief Imposta il fattore di frenata in closed-loop.
@@ -1354,7 +1372,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_set_brake_factor(const drv2605l_t *device, const uint8_t brake_factor);
+    drv2605l_err_t drv2605l_set_brake_factor(
+        const drv2605l_t *device,
+        const drv2605l_brake_factor_t brake_factor
+    );
 
     /**
      * @brief Ottiene il guadagno del loop di retroazione.
@@ -1365,7 +1386,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_loop_gain(const drv2605l_t *device, uint8_t *loop_gain);
+    drv2605l_err_t drv2605l_get_loop_gain(
+        const drv2605l_t *device,
+        drv2605l_loop_gain_t *loop_gain
+    );
 
     /**
      * @brief Imposta il guadagno del loop di retroazione.
@@ -1376,7 +1400,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_set_loop_gain(const drv2605l_t *device, const uint8_t loop_gain);
+    drv2605l_err_t drv2605l_set_loop_gain(
+        const drv2605l_t *device,
+        const drv2605l_loop_gain_t loop_gain
+    );
 
     /**
      * @brief Ottiene il guadagno del back-EMF.
@@ -1387,7 +1414,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_bemf_gain(const drv2605l_t *device, uint8_t *bemf_gain);
+    drv2605l_err_t drv2605l_get_bemf_gain(
+        const drv2605l_t *device,
+        drv2605l_bemf_gain_t *bemf_gain
+    );
 
     /**
      * @brief Imposta il guadagno del back-EMF. Questo valore è normalmente calcolato tramite la
@@ -1399,7 +1429,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_set_bemf_gain(const drv2605l_t *device, const uint8_t bemf_gain);
+    drv2605l_err_t drv2605l_set_bemf_gain(
+        const drv2605l_t *device,
+        const drv2605l_bemf_gain_t bemf_gain
+    );
 
     /**
      * @brief Ottiene lo stato dello startup boost.
@@ -1551,7 +1584,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_sample_time(const drv2605l_t *device, uint8_t *sample_time);
+    drv2605l_err_t drv2605l_get_sample_time(
+        const drv2605l_t *device,
+        drv2605l_sample_time_t *sample_time
+    );
 
     /**
      * @brief Imposta il tempo di campionamento dell'auto-risonanza LRA.
@@ -1562,7 +1598,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_set_sample_time(const drv2605l_t *device, const uint8_t sample_time);
+    drv2605l_err_t drv2605l_set_sample_time(
+        const drv2605l_t *device,
+        const drv2605l_sample_time_t sample_time
+    );
 
     /**
      * @brief Ottiene il tempo di blanking del back-EMF.
@@ -1573,7 +1612,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_blanking_time(const drv2605l_t *device, uint8_t *blanking_time);
+    drv2605l_err_t drv2605l_get_blanking_time(
+        const drv2605l_t *device,
+        drv2605l_blanking_time_t *blanking_time
+    );
 
     /**
      * @brief Imposta il tempo di blanking del back-EMF.
@@ -1588,7 +1630,7 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_set_blanking_time(
         const drv2605l_t *device,
-        const uint8_t blanking_time
+        const drv2605l_blanking_time_t blanking_time
     );
 
     /**
@@ -1600,7 +1642,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_idiss_time(const drv2605l_t *device, uint8_t *idiss_time);
+    drv2605l_err_t drv2605l_get_idiss_time(
+        const drv2605l_t *device,
+        drv2605l_idiss_time_t *idiss_time
+    );
 
     /**
      * @brief Imposta il tempo di dissipazione della corrente.
@@ -1613,7 +1658,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_set_idiss_time(const drv2605l_t *device, const uint8_t idiss_time);
+    drv2605l_err_t drv2605l_set_idiss_time(
+        const drv2605l_t *device,
+        const drv2605l_idiss_time_t idiss_time
+    );
 
     /**
      * @brief Ottiene la soglia del noise gate.
@@ -1624,7 +1672,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_noise_gate(const drv2605l_t *device, uint8_t *noise_gate);
+    drv2605l_err_t drv2605l_get_noise_gate(
+        const drv2605l_t *device,
+        drv2605l_noise_gate_t *noise_gate
+    );
 
     /**
      * @brief Imposta la soglia del noise gate.
@@ -1635,7 +1686,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_set_noise_gate(const drv2605l_t *device, const uint8_t noise_gate);
+    drv2605l_err_t drv2605l_set_noise_gate(
+        const drv2605l_t *device,
+        const drv2605l_noise_gate_t noise_gate
+    );
 
     /**
      * @brief Ottiene il tipo di loop per l'ERM.
@@ -1793,7 +1847,10 @@ extern "C" {
      * @retval DRV2605L_ERR_INVALID_ARG   Parametri non validi.
      * @retval DRV2605L_ERR_FAIL          Errore di comunicazione I2C.
      */
-    drv2605l_err_t drv2605l_get_zero_crossing(const drv2605l_t *device, uint8_t *zero_crossing);
+    drv2605l_err_t drv2605l_get_zero_crossing(
+        const drv2605l_t *device,
+        drv2605l_zero_crossing_t *zero_crossing
+    );
 
     /**
      * @brief Imposta il tempo minimo di rilevamento dello zero crossing.
@@ -1806,7 +1863,7 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_set_zero_crossing(
         const drv2605l_t *device,
-        const uint8_t zero_crossing
+        const drv2605l_zero_crossing_t zero_crossing
     );
 
     /**
@@ -1820,7 +1877,7 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_get_calibration_time(
         const drv2605l_t *device,
-        uint8_t *calibration_time
+        drv2605l_calibration_time_t *calibration_time
     );
 
     /**
@@ -1834,7 +1891,7 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_set_calibration_time(
         const drv2605l_t *device,
-        const uint8_t calibration_time
+        const drv2605l_calibration_time_t calibration_time
     );
 
     /**
@@ -1877,7 +1934,7 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_get_auto_open_loop_count(
         const drv2605l_t *device,
-        uint8_t *auto_open_loop_count
+        drv2605l_auto_open_loop_count_t *auto_open_loop_count
     );
 
     /**
@@ -1891,7 +1948,7 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_set_auto_open_loop_count(
         const drv2605l_t *device,
-        const uint8_t auto_open_loop_count
+        const drv2605l_auto_open_loop_count_t auto_open_loop_count
     );
 
     /**
@@ -1933,7 +1990,7 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_get_playback_interval(
         const drv2605l_t *device,
-        uint8_t *playback_interval
+        drv2605l_playback_interval_t *playback_interval
     );
 
     /**
@@ -1947,7 +2004,7 @@ extern "C" {
      */
     drv2605l_err_t drv2605l_set_playback_interval(
         const drv2605l_t *device,
-        const uint8_t playback_interval
+        const drv2605l_playback_interval_t playback_interval
     );
 
     /**

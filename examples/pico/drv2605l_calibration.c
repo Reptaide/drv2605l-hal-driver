@@ -126,10 +126,10 @@ static void configure_actuator(const drv2605l_t *device)
     }
 
     // Legge i parametri utilizzati dalla calibrazione
-    uint16_t drive_time_us   = 0U;
-    uint8_t calibration_time = 0U;
-    uint8_t loop_gain        = 0U;
-    uint8_t brake_factor     = 0U;
+    uint16_t drive_time_us                       = 0U;
+    drv2605l_calibration_time_t calibration_time = DRV2605L_CALIBRATION_TIME_150_350_MS;
+    drv2605l_loop_gain_t loop_gain               = DRV2605L_LOOP_GAIN_LOW;
+    drv2605l_brake_factor_t brake_factor         = DRV2605L_BRAKE_FACTOR_1X;
     drv2605l_get_drive_time(device, &drive_time_us);
     drv2605l_get_calibration_time(device, &calibration_time);
     drv2605l_get_loop_gain(device, &loop_gain);
@@ -179,7 +179,7 @@ static void print_calibration(const drv2605l_t *device, const char *label)
 static void print_playback_measures(const drv2605l_t *device)
 {
     // Imposta la libreria per gli effetti, adatta all'attuatore in closed-loop
-    const uint8_t library =
+    const drv2605l_library_t library =
         (ACTUATOR == DRV2605L_ACTUATOR_LRA) ? DRV2605L_LIBRARY_LRA : DRV2605L_LIBRARY_B;
     drv2605l_err_t err = drv2605l_set_library(device, library);
     printf("\nSet library: %d (expected: 0)\n", err);
