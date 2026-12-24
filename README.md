@@ -8,6 +8,8 @@ This way, the functions present in the `core` can be used as-is on any other mic
 The only functions that need to be adapted are those contained in the `platform` folder, as these are the ones that interface with and depend on the hardware.
 Currently, only the `pico` implementation is available, based on the Pico SDK, for RP2040 and RP2350 boards.
 
+The library is not thread-safe: use the device from one task or core only. The I2C address is fixed (0x5A), so each I2C bus can host only one device.
+
 ## :clipboard: Requirements
 
 ### Core

@@ -512,6 +512,8 @@ extern "C" {
     /**
      * @brief Ottiene lo stato del dispositivo.
      *
+     * La lettura azzera i flag diag_result e over_temp.
+     *
      * @param[in]  device                 Dispositivo DRV2605L.
      * @param[out] status                 Campi del registro di stato.
      * @retval DRV2605L_ERR_OK            Successo.

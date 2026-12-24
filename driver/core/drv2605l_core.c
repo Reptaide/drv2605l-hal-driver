@@ -1977,7 +1977,7 @@ drv2605l_err_t drv2605l_set_idiss_time(
     if (idiss_time > ((reg_val & MASK_N_ERM_LRA) ? 15U : 3U))
         return DRV2605L_ERR_INVALID_ARG;
 
-    // I bit [0-1] vanno nei bit [0-1] di Contro l2
+    // I bit [0-1] vanno nei bit [0-1] di Control 2
     const uint8_t low = idiss_time & 0x03U;
     DRV2605L_ERROR_CHECK(update_register_8(device, REG_CONTROL_2, MASK_IDISS_TIME_LOW, low));
 
